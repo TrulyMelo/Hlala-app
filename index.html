@@ -15,13 +15,8 @@ input,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-r
 .card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
 .tag{display:inline-block;background:#ffe0b2;padding:5px 10px;border-radius:999px;font-size:13px}
 button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
-button.secondary{background:#111;margin-top:8px}
 .hidden{display:none}
 #deposit{background:#fff3e0;padding:13px;border-radius:12px;font-weight:bold}
-.muted{color:#666;font-size:14px;line-height:1.5}
-.map{width:100%;height:280px;border:0;border-radius:14px;margin-top:12px}
-.row{display:flex;gap:8px}
-.row button{flex:1}
 </style>
 </head>
 <body>
@@ -36,12 +31,6 @@ button.secondary{background:#111;margin-top:8px}
 
 <div id="booking" class="card hidden">
 <h2 id="bookTitle"></h2>
-<p id="bookDetails" class="muted"></p>
-<iframe id="bookMap" class="map" loading="lazy"></iframe>
-<div class="row">
-<button class="secondary" onclick="openDirections()">📍 Get Directions</button>
-<button class="secondary" onclick="callRestaurant()">📞 Call Restaurant</button>
-</div>
 <input id="name" placeholder="Your name">
 <input id="phone" placeholder="Your WhatsApp number">
 <label>Date</label>
@@ -55,166 +44,37 @@ button.secondary{background:#111;margin-top:8px}
 <option>10</option><option>12</option><option>15</option><option>20</option>
 </select>
 <p id="deposit"></p>
-<button onclick="book()">Request booking on WhatsApp</button>
+<button id="bookBtn" onclick="book()">Request booking on WhatsApp</button>
 <p id="msg"></p>
 </div>
 </div>
 
 <script>
 const restaurants = [
- {
-   name: "Panarottis Vaal Mall",
-   area: "Vanderbijlpark",
-   type: "Italian • Pizza • Pasta • Family",
-   address: "Shop 36, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911",
-   phone: "+27169312009",
-   whatsapp: "27169312009",
-   lat: -26.70904232,
-   lng: 27.82346539,
-   rating: "4.0 ★ (296 reviews)",
-   hours: "Sun-Thu: 9:00 AM - 9:00 PM • Fri-Sat: 9:00 AM - 10:00 PM",
-   price: "Moderate • Delivery available",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.70904232,27.82346539"
- },
- {
-   name: "Amigo Spur",
-   area: "Vanderbijlpark",
-   type: "Steakhouse • Family • Ribs",
-   address: "Shop 34, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911",
-   phone: "+27169311946",
-   whatsapp: "27169311946",
-   lat: -26.70969343,
-   lng: 27.82296104,
-   rating: "3.9 ★ (255 reviews)",
-   hours: "Daily: 8:00 AM - 9:30 PM",
-   price: "Moderate • Family-friendly",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.70969343,27.82296104"
- },
- {
-   name: "RocoMamas Vaal Mall",
-   area: "Vanderbijlpark",
-   type: "Burgers • Ribs • Milkshakes",
-   address: "Shop 33, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911",
-   phone: "+27104936062",
-   whatsapp: "27104936062",
-   lat: -26.70904938,
-   lng: 27.82399948,
-   rating: "4.3 ★",
-   hours: "Daily: 8:00 AM - 9:00 PM",
-   price: "Moderate • Custom burgers",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.70904938,27.82399948"
- },
- {
-   name: "Francos",
-   area: "Vanderbijlpark",
-   type: "Italian • Pizza • Pasta • Steak",
-   address: "Frikkie Meyer Blvd, Vanderbijlpark, 1911",
-   phone: "+27729670295",
-   whatsapp: "27729670295",
-   lat: -26.73365776,
-   lng: 27.83717562,
-   rating: "4.6 ★ (98 reviews)",
-   hours: "Sun: 11:00 AM - 3:00 PM • Tue-Thu: 12:30 PM - 8:30 PM • Fri: 12:30 PM - 9:30 PM • Sat: 12:00 PM - 8:30 PM",
-   price: "Moderate • Kids play area • Cocktails",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.73365776,27.83717562"
- },
- {
-   name: "Mozambik Emerald Casino",
-   area: "Vanderbijlpark",
-   type: "Mozambican • Peri-Peri Chicken • Seafood",
-   address: "777 Frikkie Meyer Blvd, Emerald Casino, Vanderbijlpark, 1900",
-   phone: "+27711765111",
-   whatsapp: "27711765111",
-   lat: -26.74297531,
-   lng: 27.85788884,
-   rating: "4.0 ★",
-   hours: "Sun: 11:30 AM - 8:00 PM • Mon-Sat: 11:30 AM - 10:00 PM",
-   price: "Moderate • Emerald Casino",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.74297531,27.85788884"
- },
- {
-   name: "The Iron Restaurant",
-   area: "Vanderbijlpark",
-   type: "Fine Dining • Family • Golf Course",
-   address: "Emfuleni Golf Course, 1 Cherry St, Vanderbijlpark, 1911",
-   phone: "+27639508882",
-   whatsapp: "27639508882",
-   lat: -26.74538446,
-   lng: 27.84017023,
-   rating: "4.5 ★",
-   hours: "Sun: 8:00 AM - 5:00 PM • Tue-Sat: 8:00 AM - 10:00 PM",
-   price: "Splurge • Golf course views",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.74538446,27.84017023"
- },
- {
-   name: "Ocean Basket Vanderbijlpark",
-   area: "Vanderbijlpark",
-   type: "Seafood • Sushi • Fish & Chips",
-   address: "Shop 25, Riverside Boulevard, Frikkie Meyer Blvd, Vanderbijlpark, 1911",
-   phone: "+27169323149",
-   whatsapp: "27169323149",
-   lat: -26.73412823,
-   lng: 27.84013525,
-   rating: "5.0 ★ (21 reviews)",
-   hours: "Sun: 11:00 AM - 7:30 PM • Mon-Wed: 11:00 AM - 8:30 PM • Sat: 11:00 AM - 9:00 PM",
-   price: "Moderate • Mediterranean seafood",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.73412823,27.84013525"
- },
- {
-   name: "Mugg & Bean Vaal Mall",
-   area: "Vanderbijlpark",
-   type: "Coffee • Breakfast • Cakes",
-   address: "Shop 127, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911",
-   phone: "+27169815150",
-   whatsapp: "27169815150",
-   lat: -26.71075954,
-   lng: 27.82162784,
-   rating: "4.0 ★",
-   hours: "Sun: 7:30 AM - 4:00 PM • Mon-Sat: 7:00 AM - 6:00 PM",
-   price: "Moderate • Bottomless drinks",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.71075954,27.82162784"
- },
- {
-   name: "GRUBhouse Vaal Mall",
-   area: "Vanderbijlpark",
-   type: "Diner • Burgers • Grill",
-   address: "Shop U3, Vaal Mall, Cnr Barrage Road, Rossini Blvd, Vanderbijlpark, 1911",
-   phone: "+27798856481",
-   whatsapp: "27798856481",
-   lat: -26.70956254,
-   lng: 27.82202194,
-   rating: "4.0 ★",
-   hours: "Sun: 9:00 AM - 7:30 PM • Mon-Thu: 9:00 AM - 9:30 PM • Fri-Sat: 9:00 AM - 11:00 PM",
-   price: "Moderate",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.70956254,27.82202194"
- },
- {
-   name: "John Dorys Vaal Mall",
-   area: "Vanderbijlpark",
-   type: "Seafood • Sushi • Fish",
-   address: "Shop 37, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911",
-   phone: "+27169815196",
-   whatsapp: "27169815196",
-   lat: -26.70928275,
-   lng: 27.82317356,
-   rating: "4.2 ★ (213 reviews)",
-   hours: "Sun-Thu: 8:00 AM - 9:00 PM • Fri-Sat: 8:00 AM - 10:00 PM",
-   price: "Moderate • Sustainable seafood",
-   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.70928275,27.82317356"
- }
+ {name:"Panarottis Vaal Mall", area:"Vanderbijlpark", type:"Italian • Pizza • Pasta • Family", address:"Shop 36, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169312009", whatsapp:null, lat:-26.70904232, lng:27.82346539},
+ {name:"Amigo Spur", area:"Vanderbijlpark", type:"Steakhouse • Family • Ribs", address:"Shop 34, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169311946", whatsapp:null, lat:-26.70969343, lng:27.82296104},
+ {name:"RocoMamas Vaal Mall", area:"Vanderbijlpark", type:"Burgers • Ribs • Milkshakes", address:"Shop 33, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27104936062", whatsapp:null, lat:-26.70904938, lng:27.82399948},
+ {name:"Francos", area:"Vanderbijlpark", type:"Italian • Pizza • Pasta • Steak", address:"Frikkie Meyer Blvd, Vanderbijlpark, 1911", phone:"+27729670295", whatsapp:"27729670295", lat:-26.73365776, lng:27.83717562},
+ {name:"Mozambik Emerald Casino", area:"Vanderbijlpark", type:"Mozambican • Peri-Peri Chicken • Seafood", address:"777 Frikkie Meyer Blvd, Emerald Casino, Vanderbijlpark, 1900", phone:"+27711765111", whatsapp:"27711765111", lat:-26.74297531, lng:27.85788884},
+ {name:"The Iron Restaurant", area:"Vanderbijlpark", type:"Fine Dining • Family • Golf Course", address:"Emfuleni Golf Course, 1 Cherry St, Vanderbijlpark, 1911", phone:"+27639508882", whatsapp:"27639508882", lat:-26.74538446, lng:27.84017023},
+ {name:"Ocean Basket Vanderbijlpark", area:"Vanderbijlpark", type:"Seafood • Sushi • Fish & Chips", address:"Shop 25, Riverside Boulevard, Frikkie Meyer Blvd, Vanderbijlpark, 1911", phone:"+27169323149", whatsapp:null, lat:-26.73412823, lng:27.84013525},
+ {name:"Mugg & Bean Vaal Mall", area:"Vanderbijlpark", type:"Coffee • Breakfast • Cakes", address:"Shop 127, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169815150", whatsapp:null, lat:-26.71075954, lng:27.82162784},
+ {name:"GRUBhouse Vaal Mall", area:"Vanderbijlpark", type:"Diner • Burgers • Grill", address:"Shop U3, Vaal Mall, Cnr Barrage Road, Rossini Blvd, Vanderbijlpark, 1911", phone:"+27798856481", whatsapp:"27798856481", lat:-26.70956254, lng:27.82202194},
+ {name:"John Dory's Vaal Mall", area:"Vanderbijlpark", type:"Seafood • Sushi • Fish", address:"Shop 37, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169815196", whatsapp:null, lat:-26.70928275, lng:27.82317356}
 ];
 let selected = null;
 
 function render(){
   const q = document.getElementById("search").value.toLowerCase();
   document.getElementById("list").innerHTML = restaurants
-    .filter(r => (r.name+" "+r.area+" "+r.type+" "+(r.address||"")).toLowerCase().includes(q))
+    .filter(r => (r.name+" "+r.area+" "+r.type+" "+r.address).toLowerCase().includes(q))
     .map((r,i) => `
       <div class="card">
         <span class="tag">${r.area}</span>
         <h2>${r.name}</h2>
         <p>${r.type}</p>
-        ${r.address ? `<p class="muted">📍 ${r.address}<br>${r.rating ? `⭐ ${r.rating}<br>` : ""}${r.hours ? `🕒 ${r.hours}` : ""}</p>` : ""}
+        <p>${r.address}</p>
+        <p>📞 ${r.phone} • 📍 ${r.lat}, ${r.lng}</p>
         <button onclick="choose(${restaurants.indexOf(r)})">Book a table</button>
       </div>`).join("");
 }
@@ -222,24 +82,10 @@ function choose(i){
   selected = restaurants[i];
   document.getElementById("booking").classList.remove("hidden");
   document.getElementById("bookTitle").textContent = "Book at " + selected.name;
-  document.getElementById("bookDetails").innerHTML =
-    `📍 ${selected.address}<br>` +
-    `📞 ${selected.phone}<br>` +
-    `⭐ ${selected.rating}<br>` +
-    `🕒 ${selected.hours}<br>` +
-    `💰 ${selected.price}<br>` +
-    `📌 Coordinates: ${selected.lat}, ${selected.lng}`;
-  document.getElementById("bookMap").src = `https://maps.google.com/maps?q=${selected.lat},${selected.lng}&t=&z=17&ie=UTF8&iwloc=&output=embed`;
+  document.getElementById("bookBtn").textContent = selected.whatsapp ? "Request booking on WhatsApp" : "Call restaurant to book";
+  document.getElementById("msg").textContent = selected.whatsapp ? "" : "This restaurant uses a landline (" + selected.phone + "), so WhatsApp is not available. Tap to call.";
   updateDeposit();
   document.getElementById("booking").scrollIntoView({behavior:"smooth"});
-}
-function openDirections(){
-  if(!selected) return;
-  window.open(`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`, "_blank");
-}
-function callRestaurant(){
-  if(!selected) return;
-  window.location.href = `tel:${selected.phone}`;
 }
 function depositAmount(){
   const p = Number(document.getElementById("people").value);
@@ -251,11 +97,10 @@ function updateDeposit(){
   const d = depositAmount();
   document.getElementById("deposit").textContent = d === 0
     ? "No deposit needed for this table size."
-    : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Free cancellation 4+ hours before.)";
+    : "Restaurant may ask for a deposit to confirm: R" + d + " (ask the restaurant - Hlala does not collect payment. Free cancellation 4+ hours before, if restaurant agrees.)";
 }
 function book(){
-  const name = document.getElementById("name").value.trim();
-  const phone = document.getElementById("phone").value.trim();
+  const name = document.getElementById("name").value;
   const date = document.getElementById("date").value;
   const time = document.getElementById("time").value;
   const people = document.getElementById("people").value;
@@ -263,20 +108,14 @@ function book(){
     document.getElementById("msg").textContent = "Please fill in your name, date and time.";
     return;
   }
-  const text = `Hello ${selected.name}, I would like to book a table.%0A` +
-    `Name: ${name}%0A` +
-    `My Number: ${phone}%0A` +
-    `Date: ${date}%0A` +
-    `Time: ${time}%0A` +
-    `People: ${people}%0A` +
-    `Location: ${selected.address}%0A` +
-    `Coordinates: ${selected.lat}, ${selected.lng}%0A` +
-    `Google Maps: ${selected.googleMapsUrl}%0A` +
-    `Deposit: R${depositAmount()}%0A` +
-    `Please confirm if available. - via Hlala`;
-  window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
-  document.getElementById("msg").textContent = "Opening WhatsApp to " + selected.name + "...";
+  const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ALocation: ${selected.address}%0ACoordinates: ${selected.lat}, ${selected.lng}%0AGoogle Maps: https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}%0ADeposit: R${depositAmount()}%0APlease confirm if available. - via Hlala`;
+  if(selected.whatsapp){
+    window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
+  } else {
+    window.location.href = `tel:${selected.phone}`;
+  }
 }
+document.getElementById("date").min = new Date().toISOString().split("T")[0];
 render();
 </script>
 </body>
