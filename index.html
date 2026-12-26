@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hlala - Book a Table</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#fff8f0;color:#222}
+header{background:#111;color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:38px}
+header p{color:#ffb74d}
+.wrap{max-width:800px;margin:auto;padding:16px}
+input,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
+.tag{display:inline-block;background:#ffe0b2;padding:5px 10px;border-radius:999px;font-size:13px}
+button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+.hidden{display:none}
+#deposit{background:#fff3e0;padding:13px;border-radius:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>🍽️ Hlala</h1>
+<p>Book a table at local spots Dineplan forgot</p>
+</header>
+
+<div class="wrap">
+<input id="search" placeholder="Search restaurant or area, e.g. Sebokeng" oninput="render()">
+<div id="list"></div>
+
+<div id="booking" class="card hidden">
+<h2 id="bookTitle"></h2>
+<input id="name" placeholder="Your name">
+<input id="phone" placeholder="Your WhatsApp number">
+<label>Date</label>
+<input id="date" type="date">
+<label>Time</label>
+<input id="time" type="time">
+<label>How many people?</label>
+<select id="people" onchange="updateDeposit()">
+<option>2</option><option>3</option><option>4</option>
+<option>5</option><option>6</option><option>8</option>
+<option>10</option><option>12</option><option>15</option><option>20</option>
+</select>
+<p id="deposit"></p>
+<button onclick="book()">Request booking on WhatsApp</button>
+<p id="msg"></p>
+</div>
+</div>
+
+<script>
+const restaurants = [
+ {name:"Example Shisanyama", area:"Sebokeng", type:"Shisanyama", whatsapp:"27820000000"},
+ {name:"Example Lounge & Grill", area:"Evaton", type:"Lounge", whatsapp:"27820000000"},
+ {name:"Example Family Restaurant", area:"Vanderbijlpark", type:"Family", whatsapp:"27820000000"},
+ {name:"Example Braai Spot", area:"Vereeniging", type:"Braai", whatsapp:"27820000000"}
+];
+let selected = null;
+
+function render(){
+  const q = document.getElementById("search").value.toLowerCase();
+  document.getElementById("list").innerHTML = restaurants
+    .filter(r => (r.name+" "+r.area+" "+r.type).toLowerCase().includes(q))
+    .map((r,i) => `
+      <div class="card">
+        <span class="tag">${r.area}</span>
+        <h2>${r.name}</h2>
+        <p>${r.type}</p>
+        <button onclick="choose(${restaurants.indexOf(r)})">Book a table</button>
+      </div>`).join("");
+}
+function choose(i){
+  selected = restaurants[i];
+  document.getElementById("booking").classList.remove("hidden");
+  document.getElementById("bookTitle").textContent = "Book at " + selected.name;
+  updateDeposit();
+  document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+}
+function depositAmount(){
+  const p = Number(document.getElementById("people").value);
+  if(p >= 10) return 250;
+  if(p >= 5) return 100;
+  return 0;
+}
+function updateDeposit(){
+  const d = depositAmount();
+  document.getElementById("deposit").textContent = d === 0
+    ? "No deposit needed for this table size."
+    : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Free cancellation 4+ hours before.)";
+}
+function book(){
+  const name = document.getElementById("name").value;
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+  const people = document.getElementById("people").value;
+  if(!name || !date || !time){
+    document.getElementById("msg").textContent = "Please fill in your name, date and time.";
+    return;
+  }
+  const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ADeposit: R${depositAmount()}%0APlease confirm if available. - via Hlala`;
+  window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
+}
+render();
+</script>
+</body>
+</html>
