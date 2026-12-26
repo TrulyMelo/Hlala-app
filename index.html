@@ -32,6 +32,9 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 .themed .t-tags span{background:white;color:#222;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:bold}
 .themed button{background:var(--accent);color:var(--btnText)}
 .themed .t-link{color:var(--accent);font-size:13px}
+.gallery{display:flex;gap:8px;margin:12px 0}
+.gallery img{width:33.33%;height:90px;object-fit:cover;border-radius:10px;border:2px solid white}
+.italian-strip{height:10px;background:linear-gradient(90deg,#008c45 0 33%,#ffffff 33% 66%,#cd212a 66% 100%)}
 </style>
 </head>
 <body>
@@ -69,7 +72,7 @@ const restaurants = [
  {
   name:"Panarottis Vaal Mall", area:"Vanderbijlpark", type:"Italian • Pizza • Pasta • Family",
   address:"Shop 36, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169312009", whatsapp:null, lat:-26.70904232, lng:27.82346539,
-  theme:{bg:"#fff3e0",text:"#222",top:"#d32f2f",accent:"#d32f2f",btnText:"white",badge:"Pizza • Pasta • Family",slogan:"Wood-fired pizza, pasta & family fun — Panarottis style.",tags:"🍕 Pizza|🍝 Pasta|👨‍👩‍👧 Family",img:"https://www.mallguide.co.za/uploadimages/mall_531/Panos_20220721122903_large.jpg",site:"https://www.panarottis.co.za/"}
+  theme:{bg:"#fdf6e9",text:"#222",top:"#0b3d2e",accent:"#cd212a",btnText:"white",badge:"Since 1990 • Big On Family",slogan:"BIG ON FAMILY, BIG ON PIZZA — prepared the same way they do in Italy, with freshest ingredients, Mediterranean flair & loads of passion.",tags:"🍕 Wood-Fired Pizza|🍝 Pasta Amore|🥗 Mediterranean|👨‍👩‍👧 Famiglia",img:"https://www.panarottis.com/_ipx/w_3072&f_png/img/home/pasta.png",site:"https://www.panarottis.com/za/",gallery:["https://spurcorporation.com/wp-content/uploads/2023/03/15617P-Spur-Corp-Website-Images-FA3.jpg","https://www.panarottis.com/_ipx/w_2048&f_png/img/home/home_pasta.png","https://www.panarottis.com/_ipx/w_3072&f_png/img/home/pasta.png"]}
  },
  {
   name:"Amigo Spur", area:"Vanderbijlpark", type:"Steakhouse • Family • Ribs",
@@ -126,14 +129,18 @@ function render(){
     .map((r) => {
       const t = r.theme;
       const tags = t.tags.split("|").map(x=>`<span>${x}</span>`).join("");
+      const gallery = t.gallery ? `<div class="gallery">${t.gallery.map(g=>`<img src="${g}" alt="${r.name} photo" loading="lazy">`).join("")}</div>` : "";
+      const strip = r.name.includes("Panarottis") ? `<div class="italian-strip"></div>` : "";
       return `
       <div class="card themed" style="--bg:${t.bg};--text:${t.text};--top:${t.top};--accent:${t.accent};--btnText:${t.btnText}">
         <div class="t-top"><span>${r.name}</span><span>★ ${t.badge}</span></div>
+        ${strip}
         <img class="t-hero" src="${t.img}" alt="${r.name} photo" loading="lazy">
         <div class="t-body">
           <div class="t-logo">${r.name.split(" ")[0]} <i>${r.name.split(" ").slice(1).join(" ")}</i></div>
           <p class="t-sub">${r.type} • ${r.area}</p>
           <div class="t-slogan">${t.slogan}</div>
+          ${gallery}
           <p>📍 ${r.address}</p>
           <p>📞 ${r.phone} • 📍 ${r.lat}, ${r.lng}</p>
           <div class="t-tags">${tags}</div>
