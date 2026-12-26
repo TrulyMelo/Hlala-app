@@ -91,7 +91,7 @@ const restaurants = [
    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.70969343,27.82296104"
  },
  {
-   name: "【entity-RocoMamas¦canonical_name=RocoMamas】 Vaal Mall",
+   name: "RocoMamas Vaal Mall",
    area: "Vanderbijlpark",
    type: "Burgers • Ribs • Milkshakes",
    address: "Shop 33, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911",
@@ -231,4 +231,53 @@ function choose(i){
     `📌 Coordinates: ${selected.lat}, ${selected.lng}`;
   document.getElementById("bookMap").src = `https://maps.google.com/maps?q=${selected.lat},${selected.lng}&t=&z=17&ie=UTF8&iwloc=&output=embed`;
   updateDeposit();
-  document.getElementById("
+  document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+}
+function openDirections(){
+  if(!selected) return;
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`, "_blank");
+}
+function callRestaurant(){
+  if(!selected) return;
+  window.location.href = `tel:${selected.phone}`;
+}
+function depositAmount(){
+  const p = Number(document.getElementById("people").value);
+  if(p >= 10) return 250;
+  if(p >= 5) return 100;
+  return 0;
+}
+function updateDeposit(){
+  const d = depositAmount();
+  document.getElementById("deposit").textContent = d === 0
+    ? "No deposit needed for this table size."
+    : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Free cancellation 4+ hours before.)";
+}
+function book(){
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+  const people = document.getElementById("people").value;
+  if(!name || !date || !time){
+    document.getElementById("msg").textContent = "Please fill in your name, date and time.";
+    return;
+  }
+  const text = `Hello ${selected.name}, I would like to book a table.%0A` +
+    `Name: ${name}%0A` +
+    `My Number: ${phone}%0A` +
+    `Date: ${date}%0A` +
+    `Time: ${time}%0A` +
+    `People: ${people}%0A` +
+    `Location: ${selected.address}%0A` +
+    `Coordinates: ${selected.lat}, ${selected.lng}%0A` +
+    `Google Maps: ${selected.googleMapsUrl}%0A` +
+    `Deposit: R${depositAmount()}%0A` +
+    `Please confirm if available. - via Hlala`;
+  window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
+  document.getElementById("msg").textContent = "Opening WhatsApp to " + selected.name + "...";
+}
+render();
+</script>
+</body>
+</html>
