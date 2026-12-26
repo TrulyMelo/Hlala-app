@@ -15,13 +15,18 @@ input,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-r
 .card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
 .tag{display:inline-block;background:#ffe0b2;padding:5px 10px;border-radius:999px;font-size:13px}
 button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+button.secondary{background:#111;margin-top:8px}
 .hidden{display:none}
 #deposit{background:#fff3e0;padding:13px;border-radius:12px;font-weight:bold}
+.muted{color:#666;font-size:14px;line-height:1.5}
+.map{width:100%;height:280px;border:0;border-radius:14px;margin-top:12px}
+.row{display:flex;gap:8px}
+.row button{flex:1}
 </style>
 </head>
 <body>
 <header>
-<h1>🍽️ Hlala</h1>
+<h1>🍽 Hlala</h1>
 <p>Book a table at local spots Dineplan forgot</p>
 </header>
 
@@ -31,6 +36,12 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 
 <div id="booking" class="card hidden">
 <h2 id="bookTitle"></h2>
+<p id="bookDetails" class="muted"></p>
+<iframe id="bookMap" class="map" loading="lazy"></iframe>
+<div class="row">
+<button class="secondary" onclick="openDirections()">📍 Get Directions</button>
+<button class="secondary" onclick="callRestaurant()">📞 Call Restaurant</button>
+</div>
 <input id="name" placeholder="Your name">
 <input id="phone" placeholder="Your WhatsApp number">
 <label>Date</label>
@@ -51,20 +62,37 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 
 <script>
 const restaurants = [
- {name:"Panarottis Vaal Mall", area:"Vanderbijlpark", type:"Pizza & Pasta", whatsapp: "27820000000"},
- {name:"Example Shisanyama", area:"Sebokeng", type:"Shisanyama" whatsapp:"27820000000"}
+ {
+   name: "Panarottis Vaal Mall",
+   area: "Vanderbijlpark",
+   type: "Italian • Pizza • Pasta • Family",
+   address: "Shop 36, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911",
+   phone: "+27169312009",
+   whatsapp: "27169312009",
+   lat: -26.70904232,
+   lng: 27.82346539,
+   rating: "4.0 ★ (296 reviews)",
+   hours: "Sun-Thu: 9:00 AM - 9:00 PM • Fri-Sat: 9:00 AM - 10:00 PM",
+   price: "Moderate • Delivery available",
+   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-26.70904232,27.82346539"
+ },
+ {name:"Example Shisanyama", area:"Sebokeng", type:"Shisanyama", address:"Sebokeng", phone:"", whatsapp:"27820000000", lat:-26.580000, lng:27.850000, rating:"", hours:"", price:"", googleMapsUrl:""},
+ {name:"Example Lounge & Grill", area:"Evaton", type:"Lounge", address:"Evaton", phone:"", whatsapp:"27820000000", lat:-26.530000, lng:27.850000, rating:"", hours:"", price:"", googleMapsUrl:""},
+ {name:"Example Family Restaurant", area:"Vanderbijlpark", type:"Family", address:"Vanderbijlpark", phone:"", whatsapp:"27820000000", lat:-26.709000, lng:27.823000, rating:"", hours:"", price:"", googleMapsUrl:""},
+ {name:"Example Braai Spot", area:"Vereeniging", type:"Braai", address:"Vereeniging", phone:"", whatsapp:"27820000000", lat:-26.670000, lng:27.930000, rating:"", hours:"", price:"", googleMapsUrl:""}
 ];
 let selected = null;
 
 function render(){
   const q = document.getElementById("search").value.toLowerCase();
   document.getElementById("list").innerHTML = restaurants
-    .filter(r => (r.name+" "+r.area+" "+r.type).toLowerCase().includes(q))
+    .filter(r => (r.name+" "+r.area+" "+r.type+" "+(r.address||"")).toLowerCase().includes(q))
     .map((r,i) => `
       <div class="card">
         <span class="tag">${r.area}</span>
         <h2>${r.name}</h2>
         <p>${r.type}</p>
+        ${r.address ? `<p class="muted">📍 ${r.address}<br>${r.rating ? `⭐ ${r.rating}<br>` : ""}${r.hours ? `🕒 ${r.hours}` : ""}</p>` : ""}
         <button onclick="choose(${restaurants.indexOf(r)})">Book a table</button>
       </div>`).join("");
 }
@@ -72,8 +100,24 @@ function choose(i){
   selected = restaurants[i];
   document.getElementById("booking").classList.remove("hidden");
   document.getElementById("bookTitle").textContent = "Book at " + selected.name;
+  document.getElementById("bookDetails").innerHTML =
+    `📍 ${selected.address}<br>` +
+    `📞 ${selected.phone}<br>` +
+    `⭐ ${selected.rating}<br>` +
+    `🕒 ${selected.hours}<br>` +
+    `💰 ${selected.price}<br>` +
+    `📌 Coordinates: ${selected.lat}, ${selected.lng}`;
+  document.getElementById("bookMap").src = `https://maps.google.com/maps?q=${selected.lat},${selected.lng}&t=&z=17&ie=UTF8&iwloc=&output=embed`;
   updateDeposit();
   document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+}
+function openDirections(){
+  if(!selected) return;
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`, "_blank");
+}
+function callRestaurant(){
+  if(!selected) return;
+  window.location.href = `tel:${selected.phone}`;
 }
 function depositAmount(){
   const p = Number(document.getElementById("people").value);
@@ -88,7 +132,8 @@ function updateDeposit(){
     : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Free cancellation 4+ hours before.)";
 }
 function book(){
-  const name = document.getElementById("name").value;
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
   const date = document.getElementById("date").value;
   const time = document.getElementById("time").value;
   const people = document.getElementById("people").value;
@@ -96,8 +141,19 @@ function book(){
     document.getElementById("msg").textContent = "Please fill in your name, date and time.";
     return;
   }
-  const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ADeposit: R${depositAmount()}%0APlease confirm if available. - via Hlala`;
+  const text = `Hello ${selected.name}, I would like to book a table.%0A` +
+    `Name: ${name}%0A` +
+    `My Number: ${phone}%0A` +
+    `Date: ${date}%0A` +
+    `Time: ${time}%0A` +
+    `People: ${people}%0A` +
+    `Location: ${selected.address}%0A` +
+    `Coordinates: ${selected.lat}, ${selected.lng}%0A` +
+    `Google Maps: ${selected.googleMapsUrl}%0A` +
+    `Deposit: R${depositAmount()}%0A` +
+    `Please confirm if available. - via Hlala`;
   window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
+  document.getElementById("msg").textContent = "Opening WhatsApp to " + selected.name + "...";
 }
 render();
 </script>
