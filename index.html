@@ -17,6 +17,37 @@ input,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-r
 button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
 .hidden{display:none}
 #deposit{background:#fff3e0;padding:13px;border-radius:12px;font-weight:bold}
+
+/* ===== SPUR - ARTISTIC NATIVE NORTH AMERICAN DESIGN ===== */
+.spur-card{
+  background:linear-gradient(160deg,#3b1d0e 0%,#7a2e0e 45%,#c66a1a 100%);
+  color:#fff7e6;
+  border:3px solid #ffcc66;
+  border-radius:22px;
+  padding:0;
+  overflow:hidden;
+  position:relative;
+}
+.spur-art{
+  padding:20px 18px 10px;
+  text-align:center;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,204,102,.18) 0 12px, transparent 12px 24px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 10px, transparent 10px 20px);
+}
+.spur-art .mountains{font-size:42px;letter-spacing:6px}
+.spur-art .feathers{font-size:30px;letter-spacing:10px}
+.spur-card h2{color:#ffcc66;font-size:30px;margin:8px 0 2px;letter-spacing:1px;text-transform:uppercase}
+.spur-card .spur-sub{color:#ffe6b0;font-weight:bold;margin:0}
+.spur-body{padding:6px 18px 18px}
+.spur-body p{color:#fff2d6}
+.spur-badge{display:inline-block;background:#ffcc66;color:#3b1d0e;padding:6px 12px;border-radius:999px;font-weight:bold;font-size:13px;margin:10px 0}
+.spur-pattern{
+  height:14px;
+  background:repeating-linear-gradient(90deg,#ffcc66 0 18px,#fff7e6 18px 36px,#c0392b 36px 54px,#2e7d6b 54px 72px);
+}
+.spur-card button{background:#ffcc66;color:#3b1d0e}
+.spur-quote{font-style:italic;color:#ffdd99;font-size:14px;text-align:center;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -52,7 +83,7 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 <script>
 const restaurants = [
  {name:"Panarottis Vaal Mall", area:"Vanderbijlpark", type:"Italian • Pizza • Pasta • Family", address:"Shop 36, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169312009", whatsapp:null, lat:-26.70904232, lng:27.82346539},
- {name:"Amigo Spur", area:"Vanderbijlpark", type:"Steakhouse • Family • Ribs", address:"Shop 34, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169311946", whatsapp:null, lat:-26.70969343, lng:27.82296104},
+ {name:"Amigo Spur", area:"Vanderbijlpark", type:"Steakhouse • Family • Ribs", address:"Shop 34, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169311946", whatsapp:null, lat:-26.70969343, lng:27.82296104, artistic:true, artTitle:"Native North American Inspired", artQuote:"Flame-grilled, family-first — inspired by the spirit of the North American frontier."},
  {name:"RocoMamas Vaal Mall", area:"Vanderbijlpark", type:"Burgers • Ribs • Milkshakes", address:"Shop 33, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27104936062", whatsapp:null, lat:-26.70904938, lng:27.82399948},
  {name:"Francos", area:"Vanderbijlpark", type:"Italian • Pizza • Pasta • Steak", address:"Frikkie Meyer Blvd, Vanderbijlpark, 1911", phone:"+27729670295", whatsapp:"27729670295", lat:-26.73365776, lng:27.83717562},
  {name:"Mozambik Emerald Casino", area:"Vanderbijlpark", type:"Mozambican • Peri-Peri Chicken • Seafood", address:"777 Frikkie Meyer Blvd, Emerald Casino, Vanderbijlpark, 1900", phone:"+27711765111", whatsapp:"27711765111", lat:-26.74297531, lng:27.85788884},
@@ -68,7 +99,31 @@ function render(){
   const q = document.getElementById("search").value.toLowerCase();
   document.getElementById("list").innerHTML = restaurants
     .filter(r => (r.name+" "+r.area+" "+r.type+" "+r.address).toLowerCase().includes(q))
-    .map((r,i) => `
+    .map((r) => {
+      // SPUR GETS THE SPECIAL ARTISTIC CARD
+      if(r.artistic){
+        return `
+        <div class="card spur-card">
+          <div class="spur-pattern"></div>
+          <div class="spur-art">
+            <div class="mountains">⛰️ 🏜️ ⛰️</div>
+            <div class="feathers">🪶 🪶 🪶</div>
+            <span class="spur-badge">★ FEATURED • ${r.artTitle} ★</span>
+            <h2>${r.name}</h2>
+            <p class="spur-sub">${r.type}</p>
+          </div>
+          <div class="spur-body">
+            <p>📍 ${r.address}</p>
+            <p>📞 ${r.phone} • 📍 ${r.lat}, ${r.lng}</p>
+            <p>🔥 Famous for ribs, steak & burgers — family steakhouse with a bold frontier look.</p>
+            <p class="spur-quote">"${r.artQuote}"</p>
+            <button onclick="choose(${restaurants.indexOf(r)})">Book a table at Spur 🔥</button>
+          </div>
+          <div class="spur-pattern"></div>
+        </div>`;
+      }
+      // ALL OTHER RESTAURANTS STAY NORMAL
+      return `
       <div class="card">
         <span class="tag">${r.area}</span>
         <h2>${r.name}</h2>
@@ -76,7 +131,8 @@ function render(){
         <p>${r.address}</p>
         <p>📞 ${r.phone} • 📍 ${r.lat}, ${r.lng}</p>
         <button onclick="choose(${restaurants.indexOf(r)})">Book a table</button>
-      </div>`).join("");
+      </div>`;
+    }).join("");
 }
 function choose(i){
   selected = restaurants[i];
@@ -100,7 +156,8 @@ function updateDeposit(){
     : "Restaurant may ask for a deposit to confirm: R" + d + " (ask the restaurant - Hlala does not collect payment. Free cancellation 4+ hours before, if restaurant agrees.)";
 }
 function book(){
-  const name = document.getElementById("name").value;
+  const name = document.getElementById("name").value.trim();
+  const myPhone = document.getElementById("phone").value.trim();
   const date = document.getElementById("date").value;
   const time = document.getElementById("time").value;
   const people = document.getElementById("people").value;
@@ -108,7 +165,7 @@ function book(){
     document.getElementById("msg").textContent = "Please fill in your name, date and time.";
     return;
   }
-  const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ALocation: ${selected.address}%0ACoordinates: ${selected.lat}, ${selected.lng}%0AGoogle Maps: https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}%0ADeposit: R${depositAmount()}%0APlease confirm if available. - via Hlala`;
+  const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0AMy Number: ${myPhone}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ALocation: ${selected.address}%0ACoordinates: ${selected.lat}, ${selected.lng}%0AGoogle Maps: https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}%0ADeposit: R${depositAmount()}%0APlease confirm if available. - via Hlala`;
   if(selected.whatsapp){
     window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
   } else {
