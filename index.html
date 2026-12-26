@@ -18,36 +18,45 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 .hidden{display:none}
 #deposit{background:#fff3e0;padding:13px;border-radius:12px;font-weight:bold}
 
-/* ===== SPUR - ARTISTIC NATIVE NORTH AMERICAN DESIGN ===== */
+/* ===== SPUR - REAL ORIGINAL THEME ===== */
 .spur-card{
-  background:linear-gradient(160deg,#3b1d0e 0%,#7a2e0e 45%,#c66a1a 100%);
-  color:#fff7e6;
-  border:3px solid #ffcc66;
-  border-radius:22px;
+  background:#2b1a12;
+  color:#fff8ec;
+  border-radius:20px;
   padding:0;
   overflow:hidden;
-  position:relative;
+  border:3px solid #ffc72c;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
 }
-.spur-art{
-  padding:20px 18px 10px;
-  text-align:center;
-  background:
-    repeating-linear-gradient(45deg, rgba(255,204,102,.18) 0 12px, transparent 12px 24px),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 10px, transparent 10px 20px);
+.spur-top{
+  background:#c1272d;
+  padding:10px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:bold;
+  letter-spacing:1px;
+  font-size:13px;
+  text-transform:uppercase;
 }
-.spur-art .mountains{font-size:42px;letter-spacing:6px}
-.spur-art .feathers{font-size:30px;letter-spacing:10px}
-.spur-card h2{color:#ffcc66;font-size:30px;margin:8px 0 2px;letter-spacing:1px;text-transform:uppercase}
-.spur-card .spur-sub{color:#ffe6b0;font-weight:bold;margin:0}
-.spur-body{padding:6px 18px 18px}
-.spur-body p{color:#fff2d6}
-.spur-badge{display:inline-block;background:#ffcc66;color:#3b1d0e;padding:6px 12px;border-radius:999px;font-weight:bold;font-size:13px;margin:10px 0}
-.spur-pattern{
-  height:14px;
-  background:repeating-linear-gradient(90deg,#ffcc66 0 18px,#fff7e6 18px 36px,#c0392b 36px 54px,#2e7d6b 54px 72px);
+.spur-top span:last-child{background:#ffc72c;color:#2b1a12;padding:4px 10px;border-radius:999px}
+.spur-hero{width:100%;height:220px;object-fit:cover;display:block}
+.spur-body{padding:16px 18px 18px}
+.spur-logo{
+  font-size:38px;font-weight:900;letter-spacing:1px;line-height:1;
+  color:white;text-transform:uppercase;margin:6px 0 2px;
 }
-.spur-card button{background:#ffcc66;color:#3b1d0e}
-.spur-quote{font-style:italic;color:#ffdd99;font-size:14px;text-align:center;margin:10px 0 0}
+.spur-logo i{color:#ffc72c;font-style:normal}
+.spur-sub{color:#ffc72c;font-weight:bold;margin:0 0 10px;letter-spacing:.5px}
+.spur-body p{color:#ffeecf;line-height:1.5}
+.spur-slogan{
+  background:#fff8ec;color:#2b1a12;border-left:6px solid #c1272d;
+  padding:10px 12px;border-radius:10px;font-weight:bold;margin:12px 0;
+}
+.spur-tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.spur-tags span{background:#fff8ec;color:#2b1a12;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:bold}
+.spur-card button{background:#ffc72c;color:#2b1a12}
+.spur-link{color:#ffc72c;font-size:13px}
 </style>
 </head>
 <body>
@@ -83,7 +92,7 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 <script>
 const restaurants = [
  {name:"Panarottis Vaal Mall", area:"Vanderbijlpark", type:"Italian • Pizza • Pasta • Family", address:"Shop 36, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169312009", whatsapp:null, lat:-26.70904232, lng:27.82346539},
- {name:"Amigo Spur", area:"Vanderbijlpark", type:"Steakhouse • Family • Ribs", address:"Shop 34, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169311946", whatsapp:null, lat:-26.70969343, lng:27.82296104, artistic:true, artTitle:"Native North American Inspired", artQuote:"Flame-grilled, family-first — inspired by the spirit of the North American frontier."},
+ {name:"Amigo Spur", area:"Vanderbijlpark", type:"Steakhouse • Family • Ribs", address:"Shop 34, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27169311946", whatsapp:null, lat:-26.70969343, lng:27.82296104, artistic:true},
  {name:"RocoMamas Vaal Mall", area:"Vanderbijlpark", type:"Burgers • Ribs • Milkshakes", address:"Shop 33, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27104936062", whatsapp:null, lat:-26.70904938, lng:27.82399948},
  {name:"Francos", area:"Vanderbijlpark", type:"Italian • Pizza • Pasta • Steak", address:"Frikkie Meyer Blvd, Vanderbijlpark, 1911", phone:"+27729670295", whatsapp:"27729670295", lat:-26.73365776, lng:27.83717562},
  {name:"Mozambik Emerald Casino", area:"Vanderbijlpark", type:"Mozambican • Peri-Peri Chicken • Seafood", address:"777 Frikkie Meyer Blvd, Emerald Casino, Vanderbijlpark, 1900", phone:"+27711765111", whatsapp:"27711765111", lat:-26.74297531, lng:27.85788884},
@@ -100,29 +109,24 @@ function render(){
   document.getElementById("list").innerHTML = restaurants
     .filter(r => (r.name+" "+r.area+" "+r.type+" "+r.address).toLowerCase().includes(q))
     .map((r) => {
-      // SPUR GETS THE SPECIAL ARTISTIC CARD
       if(r.artistic){
         return `
         <div class="card spur-card">
-          <div class="spur-pattern"></div>
-          <div class="spur-art">
-            <div class="mountains">⛰️ 🏜️ ⛰️</div>
-            <div class="feathers">🪶 🪶 🪶</div>
-            <span class="spur-badge">★ FEATURED • ${r.artTitle} ★</span>
-            <h2>${r.name}</h2>
-            <p class="spur-sub">${r.type}</p>
-          </div>
+          <div class="spur-top"><span>【entity-Spur Steak Ranches¦canonical_name=Spur Steak Ranches】 • Since 1967</span><span>★ Family Favourite</span></div>
+          <img class="spur-hero" src="https://res.cloudinary.com/spur-group/image/upload/f_auto,fl_lossy/f_webp/q_auto/uploads/images/categories/01K319FKHVPNTQME7P54M0CCX6.jpg" alt="Spur ribs platter with fries and onion rings">
           <div class="spur-body">
+            <div class="spur-logo">AMIGO <i>SPUR</i></div>
+            <p class="spur-sub">Steakhouse • Family • Ribs • Vaal Mall</p>
+            <div class="spur-slogan">Every Occasion Deserves a Spur Celebration!</div>
             <p>📍 ${r.address}</p>
             <p>📞 ${r.phone} • 📍 ${r.lat}, ${r.lng}</p>
-            <p>🔥 Famous for ribs, steak & burgers — family steakhouse with a bold frontier look.</p>
-            <p class="spur-quote">"${r.artQuote}"</p>
-            <button onclick="choose(${restaurants.indexOf(r)})">Book a table at Spur 🔥</button>
+            <div class="spur-tags"><span>🥩 Steak</span><span>🍖 Ribs</span><span>🍔 Burgers</span><span>👨‍👩‍👧 Family</span></div>
+            <p>Generous portions, flame-grilled taste, and a warm family restaurant — the real Spur experience.</p>
+            <button onclick="choose(${restaurants.indexOf(r)})">Book a table at Spur</button>
+            <p style="text-align:center;margin:10px 0 0"><a class="spur-link" href="https://www.spursteakranches.com/za/" target="_blank">View on Spur official site →</a></p>
           </div>
-          <div class="spur-pattern"></div>
         </div>`;
       }
-      // ALL OTHER RESTAURANTS STAY NORMAL
       return `
       <div class="card">
         <span class="tag">${r.area}</span>
